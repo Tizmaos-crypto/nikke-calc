@@ -14,7 +14,11 @@ validation, preserving account settings and selected growth entries. Unselected
 entries cannot affect a calculation. Unsupported selected squad names and invalid
 selected growth data still fail validation; no character is guessed or substituted.
 
-`RequestLimits` caps `/simulate` and `/dildoro/boss` together at two active
+The API calls no external service. Its former boss-code relay was removed in
+v0.4.0 because that site does not allow outside use of its API; do not restore
+it without the operator's permission.
+
+`RequestLimits` caps `/simulate` at two active
 requests and 120 accepted starts per rolling minute per API process. It rejects
 excess requests with 429 and Retry-After, without an unbounded waiting queue.
 It counts actual streamed request bytes (512 KiB maximum), and allows 15 seconds

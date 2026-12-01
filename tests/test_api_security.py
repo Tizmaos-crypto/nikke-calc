@@ -3,6 +3,7 @@ import asyncio
 import copy
 import json
 from pathlib import Path
+import re
 import subprocess
 from types import SimpleNamespace
 import unittest
@@ -108,6 +109,19 @@ class ApiSecurity(unittest.TestCase):
                 self.assertEqual(response.status_code, 422)
             self.assertEqual(TestClient(app).post("/simulate", json={"squad": "--help"}).status_code, 422)
             run.assert_not_called()
+
+    def test_dildoro_relay_is_removed_and_the_api_has_no_outbound_client(self):
+        client = TestClient(app)
+        with patch("urllib.request.urlopen", side_effect=AssertionError("outbound request")) as outbound:
+            for path in ("/dildoro/boss?c=abc", "/dildoro/boss"):
+                self.assertEqual(client.get(path).status_code, 404, path)
+        outbound.assert_not_called()
+        self.assertNotIn("dildoro", json.dumps(client.get("/").json()).lower())
+        client_import = re.compile(r"^\s*(?:import|from)\s+(?:urllib\.(?:request|error)|http\.client|httpx|requests|aiohttp)\b", re.M)
+        for source in (Path(__file__).resolve().parents[1] / "api").glob("*.py"):
+            text = source.read_text(encoding="utf-8")
+            self.assertNotIn("dildoro", text.lower(), source.name)
+            self.assertNotRegex(text, client_import, source.name)
 
     def test_invalid_duration_and_option_limits(self):
         with patch("api.main.subprocess.run") as run:

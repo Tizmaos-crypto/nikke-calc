@@ -107,7 +107,7 @@ class EngineFingerprint(unittest.TestCase):
 
     def test_health_keeps_wrapper_version_and_uses_engine_content_identity(self):
         result = self.functions["health"]()
-        self.assertEqual(result, {"status": "ok", "version": "0.3.0", "commit": "sha256:test-content"})
+        self.assertEqual(result, {"status": "ok", "version": "0.4.0", "commit": "sha256:test-content"})
 
     def test_render_commit_is_provenance_and_does_not_replace_content_identity(self):
         self.functions["_SOURCE_COMMIT"] = "render-git-revision"

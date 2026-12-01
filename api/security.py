@@ -18,7 +18,7 @@ class RequestLimits:
         self.lock = Lock()
 
     async def __call__(self, scope, receive, send):
-        if scope["type"] != "http" or scope["method"] == "OPTIONS" or scope["path"] not in ("/simulate", "/dildoro/boss"):
+        if scope["type"] != "http" or scope["method"] == "OPTIONS" or scope["path"] != "/simulate":
             return await self.app(scope, receive, send)
 
         async def reject(code, message):
